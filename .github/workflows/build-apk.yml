@@ -7,6 +7,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,14 +31,15 @@ jobs:
 
       - name: Extract Ahmed AI project
         run: |
-          unzip -q Ahmed_AI_Android_Project_FIXED.zip -d project
+          unzip -o -q Ahmed_AI_Android_Project_FIXED2.zip -d project
 
-      - name: Set Java and Kotlin targets to 17
+      - name: Configure Java and Kotlin 17
         run: |
           python3 - <<'PY'
           p = "project/app/build.gradle.kts"
           s = open(p, encoding="utf-8").read()
-          if "compileOptions" not in s:
+          marker = "    compileOptions {"
+          if marker not in s:
               s = s.replace(
                   "android {",
                   """android {
