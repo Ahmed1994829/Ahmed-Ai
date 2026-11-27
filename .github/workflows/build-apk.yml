@@ -27,6 +27,25 @@ jobs:
       - name: Extract project
         run: unzip -q Ahmed_AI_Android_Project.zip -d project
 
+      - name: Fix Java and Kotlin targets
+        run: |
+          python3 - <<'PY'
+          p = "project/app/build.gradle.kts"
+          s = open(p, encoding="utf-8").read()
+          s = s.replace(
+              "android {",
+              '''android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }'''
+          )
+          open(p, "w", encoding="utf-8").write(s)
+          PY
+
       - name: Build APK
         run: gradle --no-daemon -p project assembleDebug
 
@@ -35,3 +54,4 @@ jobs:
         with:
           name: Ahmed-AI-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
+          
