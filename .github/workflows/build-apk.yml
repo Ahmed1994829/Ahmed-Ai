@@ -32,9 +32,8 @@ jobs:
         shell: bash
         run: |
           ZIP_FILE=$(find . -type f \
-            -iname 'Ahmed_AI_Android_Project_FIXED2*.zip' \
-            -not -path './.git/*' | head -n 1)
-
+  -iname 'Ahmed_AI_Project_FIXED3.zip' \
+  -not -path './.git/*' | head -n 1)
           if [ -z "$ZIP_FILE" ]; then
             echo "ERROR: ZIP file not found"
             find . -maxdepth 3 -type f
