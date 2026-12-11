@@ -31,12 +31,10 @@ jobs:
         id: project
         shell: bash
         run: |
-          ZIP_FILE=$(find . -type f \
-  -iname 'Ahmed_AI_Project_FIXED3.zip' \
-  -not -path './.git/*' | head -n 1)
+          ZIP_FILE="$(find . -type f -iname 'Ahmed_AI_Project_FIXED3.zip' -not -path './.git/*' -print -quit)"
+
           if [ -z "$ZIP_FILE" ]; then
             echo "ERROR: ZIP file not found"
-            find . -maxdepth 3 -type f
             exit 1
           fi
 
@@ -44,15 +42,15 @@ jobs:
           mkdir -p project
           unzip -o "$ZIP_FILE" -d project
 
-          GRADLE_FILE=$(find project -type f -name gradlew | head -n 1)
+          GRADLE_FILE="$(find project -type f -name gradlew -print -quit)"
 
           if [ -z "$GRADLE_FILE" ]; then
-            echo "ERROR: gradlew not found"
+            echo "ERROR: gradlew not found in ZIP"
             find project -maxdepth 4 -type f
             exit 1
           fi
 
-          PROJECT_DIR=$(dirname "$GRADLE_FILE")
+          PROJECT_DIR="$(dirname "$GRADLE_FILE")"
           echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Build Ahmed AI APK
