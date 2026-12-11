@@ -24,40 +24,42 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-      - name: Find and extract Ahmed AI project
-        id: project
+      - name: Extract Ahmed AI project
         shell: bash
         run: |
-          ZIP_FILE="$(find . -type f -iname 'Ahmed_AI_Project_FIXED3.zip' -not -path './.git/*' -print -quit)"
+          ZIP_FILE="$(find . -type f -name 'Ahmed_AI_Project_FIXED3.zip' -not -path './.git/*' -print -quit)"
 
           if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: ZIP file not found"
+            echo "ZIP file not found"
             exit 1
           fi
 
-          echo "Found ZIP: $ZIP_FILE"
           mkdir -p project
           unzip -o "$ZIP_FILE" -d project
 
-          GRADLE_FILE="$(find project -type f -name gradlew -print -quit)"
+      - name: Find Android project
+        id: project
+        shell: bash
+        run: |
+          SETTINGS="$(find project -type f -name settings.gradle.kts -print -quit)"
 
-          if [ -z "$GRADLE_FILE" ]; then
-            echo "ERROR: gradlew not found in ZIP"
-            find project -maxdepth 4 -type f
+          if [ -z "$SETTINGS" ]; then
+            echo "settings.gradle.kts not found"
             exit 1
           fi
 
-          PROJECT_DIR="$(dirname "$GRADLE_FILE")"
+          PROJECT_DIR="$(dirname "$SETTINGS")"
           echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Build Ahmed AI APK
         run: |
           cd "${{ steps.project.outputs.dir }}"
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
