@@ -3,7 +3,8 @@ name: Build Ahmed AI APK
 
 on:
   push:
-    branches: ["main"]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -21,37 +22,38 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Find and extract Ahmed AI project
         id: project
+        shell: bash
         run: |
-          ZIP_FILE=$(find . -maxdepth 1 -type f \
-            -iname 'Ahmed_AI_Android_Project_FIXED2*.zip' \
-            | head -n 1)
+          ZIP_FILE="$(find . -type f -iname 'Ahmed_AI_Project_FIXED3.zip' -not -path './.git/*' -print -quit)"
 
           if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: Ahmed AI ZIP file not found"
-            ls -la
+            echo "ERROR: ZIP file not found"
             exit 1
           fi
 
-          echo "Found: $ZIP_FILE"
+          echo "Found ZIP: $ZIP_FILE"
           mkdir -p project
-          unzip -o -q "$ZIP_FILE" -d project
+          unzip -o "$ZIP_FILE" -d project
 
-          GRADLE_FILE=$(find project -name gradlew -type f | head -n 1)
+          GRADLE_FILE="$(find project -type f -name gradlew -print -quit)"
 
           if [ -z "$GRADLE_FILE" ]; then
-            echo "ERROR: gradlew not found"
-            find project -maxdepth 3 -type f
+            echo "ERROR: gradlew not found in ZIP"
+            find project -maxdepth 4 -type f
             exit 1
           fi
 
-          PROJECT_DIR=$(dirname "$GRADLE_FILE")
+          PROJECT_DIR="$(dirname "$GRADLE_FILE")"
           echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
-      - name: Build debug APK
+      - name: Build Ahmed AI APK
         run: |
           cd "${{ steps.project.outputs.dir }}"
           chmod +x gradlew
